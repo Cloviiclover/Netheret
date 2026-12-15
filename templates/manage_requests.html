@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Support Requests</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}" class="navbar-logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Netheret Logo">
+        </a>
+
+        <div class="nav-links">
+            <div class="nav-item">
+                <a href="#" onclick="return false;" class="nav-link">Workplace<span class="arrow"></span></a>
+                <div class="dropdown">
+                    <a href="{{ url_for('knowledge_base') }}">Knowledge Base</a>
+
+                    {% if user_role == "Manager" %}
+                        <a href="{{ url_for('job_progression') }}">Job Progression</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="nav-item">
+                <a href="#" onclick="return false;" class="nav-link">Support <span class="arrow"></span></a>
+                <div class="dropdown">
+                    <a href="{{ url_for('support') }}">Support Requests</a>
+                    <a href="{{ url_for('support', create='true') }}">Create Request</a>
+                    <a href="{{ url_for('support', archived='true') }}">View Archived</a>
+
+                    {% if user_role == "Tier 3" %}
+                        <a href="{{ url_for('manage_requests') }}">Manage Requests</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="nav-item">
+                <a href="#" onclick="return false;" class="nav-link">Account <span class="arrow"></span></a>
+                <div class="dropdown">
+                    <form action="{{ url_for('logout') }}" method="POST">
+                        <button type="submit" class="logout-link">Log Out</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="other-pages">
+        <section class="heading">
+            <h1>Manage Support Requests</h1>
+            <p>Review and manage support requests submitted by staff.</p>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="request-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="manage-stats">
+            <div class="manage-stat-card">
+                <p>Active Requests</p>
+                <h2>{{ active_requests }}</h2>
+            </div>
+
+            <div class="manage-stat-card">
+                <p>Not Seen</p>
+                <h2>{{ not_seen }}</h2>
+            </div>
+        </section>
+
+        <button type="button" class="manage-archive-button" id="open-archive">
+            <div>
+                <h3>Archived Requests</h3>
+                <p>View all completed support requests.</p>
+            </div>
+            <span>→</span>
+        </button>
+
+        <section class="manage-request-list">
+            <div class="manage-list-header">
+                <h3>All Active Requests</h3>
+                <span>{{ active_requests }} requests</span>
+            </div>
+
+            {% if requests %}
+                {% for ticket in requests %}
+                    <div class="manage-request-card">
+                        <div class="manage-request-info">
+                            <h3>{{ ticket["title"] }}</h3>
+                            <p>ID: {{ ticket["public_id"] }}</p>
+                            <p>Submitted by: {{ ticket["username"] }}</p>
+                            <p>Priority: {{ ticket["priority"] }}</p>
+                        </div>
+
+                        <div class="manage-request-actions">
+                            <span class="manage-status {{ ticket['status']|lower|replace(' ', '-') }}">
+                                {{ ticket["status"] }}
+                            </span>
+
+                            <button
+                                type="button"
+                                class="manage-ticket-button"
+                                data-id="{{ ticket['id'] }}"
+                                data-title="{{ ticket['title'] }}"
+                                data-public-id="{{ ticket['public_id'] }}"
+                                data-username="{{ ticket['username'] }}"
+                                data-priority="{{ ticket['priority'] }}"
+                                data-description="{{ ticket['description'] }}"
+                                data-status="{{ ticket['status'] }}"
+                                onclick="openManageModal(this)">
+                                Manage →
+                            </button>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-requests">
+                    <h3>No active support requests</h3>
+                    <p>New requests submitted by staff will appear here.</p>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <div class="request-modal" id="manage-modal">
+        <div class="request-modal-content">
+            <div class="modal-header">
+                <h2>Manage Support Request</h2>
+                <button type="button" class="close-modal" onclick="closeManageModal()">&times;</button>
+            </div>
+
+            <div class="manage-ticket-details">
+                <h3 id="ticket-title"></h3>
+                <p><strong>Request ID:</strong> <span id="ticket-id"></span></p>
+                <p><strong>Submitted by:</strong> <span id="ticket-username"></span></p>
+                <p><strong>Priority:</strong> <span id="ticket-priority"></span></p>
+
+                <div class="manage-description">
+                    <strong>Description</strong>
+                    <p id="ticket-description"></p>
+                </div>
+            </div>
+
+            <form id="manage-ticket-form" method="POST">
+                <div class="modal-form-group">
+                    <label for="ticket-status">Request Status</label>
+                    <select name="status" id="ticket-status" required>
+                        <option value="Not Seen">Not Seen</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+
+                <div class="modal-buttons">
+                    <button type="button" class="cancel-button" onclick="closeManageModal()">Cancel</button>
+                    <button type="submit" class="submit-request-button">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="request-modal" id="manage-archive-modal">
+        <div class="request-modal-content archive-modal-content">
+            <div class="modal-header">
+                <h2>Archived Support Requests</h2>
+                <button type="button" class="close-modal" onclick="closeArchiveModal()">&times;</button>
+            </div>
+
+            <div class="archive-list">
+                {% if archived_requests %}
+                    {% for ticket in archived_requests %}
+                        <div class="manage-request-card">
+                            <div class="manage-request-info">
+                                <h3>{{ ticket["title"] }}</h3>
+                                <p>ID: {{ ticket["public_id"] }}</p>
+                                <p>Submitted by: {{ ticket["username"] }}</p>
+                                <p>Priority: {{ ticket["priority"] }}</p>
+                            </div>
+
+                            <div class="manage-request-actions">
+                                <span class="manage-status completed">Completed</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="no-requests">
+                        <h3>No archived requests</h3>
+                        <p>Completed support requests will appear here.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const manageModal = document.getElementById("manage-modal");
+        const manageForm = document.getElementById("manage-ticket-form");
+
+        function openManageModal(button) {
+            const ticketId = button.dataset.id;
+
+            document.getElementById("ticket-title").textContent = button.dataset.title;
+            document.getElementById("ticket-id").textContent = button.dataset.publicId;
+            document.getElementById("ticket-username").textContent = button.dataset.username;
+            document.getElementById("ticket-priority").textContent = button.dataset.priority;
+            document.getElementById("ticket-description").textContent = button.dataset.description;
+            document.getElementById("ticket-status").value = button.dataset.status;
+
+            manageForm.action = "{{ url_for('update_request', request_id=0) }}".replace("/0", "/" + ticketId);
+            manageModal.classList.add("show");
+        }
+
+        function closeManageModal() {
+            manageModal.classList.remove("show");
+        }
+
+        manageModal.addEventListener("click", function(event) {
+            if (event.target === manageModal) {
+                closeManageModal();
+            }
+        });
+
+        const archiveModal = document.getElementById("manage-archive-modal");
+        const archiveButton = document.getElementById("open-archive");
+
+        function openArchiveModal() {
+            archiveModal.classList.add("show");
+        }
+
+        function closeArchiveModal() {
+            archiveModal.classList.remove("show");
+        }
+
+        archiveButton.addEventListener("click", openArchiveModal);
+        archiveModal.addEventListener("click", function(event) {
+            if (event.target === archiveModal) {
+                closeArchiveModal();
+            }
+        });
+
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "Escape") {
+                closeManageModal();
+                closeArchiveModal();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowledge Base</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}" class="navbar-logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Netheret Logo">
+        </a>
+
+        <div class="nav-links">
+            <div class="nav-item">
+                <a href="#" onclick="return false;" class="nav-link">Workplace<span class="arrow"></span></a>
+                <div class="dropdown">
+                    <a href="{{ url_for('knowledge_base') }}">Knowledge Base</a>
+
+                    {% if user_role == "Manager" %}
+                        <a href="{{ url_for('job_progression') }}">Job Progression</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="nav-item">
+                <a href="#" onclick="return false;" class="nav-link">Support <span class="arrow"></span></a>
+                <div class="dropdown">
+                    <a href="{{ url_for('support') }}">Support Requests</a>
+                    <a href="{{ url_for('support', create='true') }}">Create Request</a>
+                    <a href="{{ url_for('support', archived='true') }}">View Archived</a>
+
+                    {% if user_role == "Tier 3" %}
+                        <a href="{{ url_for('manage_requests') }}">Manage Requests</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="nav-item">
+                <a href="#" onclick="return false;" class="nav-link">Account <span class="arrow"></span></a>
+                <div class="dropdown">
+                    <form action="{{ url_for('logout') }}" method="POST">
+                        <button type="submit" class="logout-link">Log Out</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="other-pages">
+        <section class="heading">
+            <h1>Knowledge Base</h1>
+            <p>Find detailed guides about how to diagnose common issues (aimed for Tier 1 Staff)</p>
+        </section>
+
+        <section class="knowledge-search">
+            <form method="GET" action="{{ url_for('knowledge_base') }}">
+                <label for="article-search">How can we help you today?</label>
+                <p>Search for solutions for your issue here.</p>
+
+                <input type="text", id="article-search", name="search", value="{{ search_term }}", required>
+                <button type="submit">Search Articles</button>
+            </form>
+        </section>
+
+        <section class="knowledge-categories">
+            <h2>Browse Categories</h2>
+            <div class="category-grid">
+                {% for category in categories %}
+                    <div class="knowledge-category">
+                        <h3>{{ category["name"] }}</h3>
+                        <p>{{ category["description"] }}</p>
+                        <a href="{{ url_for('knowledge_base', category=category['id']) }}">View this category →</a>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <div class="request-modal {% if modal_open %}show{% endif %}" id="knowledge-modal">
+        <div class="request-modal-content knowledge-modal-content">
+            <div class="modal-header">
+                <h2>
+                    {% if selected_article %}
+                        {{ selected_article["title"] }}
+                    {% elif selected_category %}
+                        {{ selected_category["name"] }}
+                    {% else %}
+                        Search Results
+                    {% endif %}
+                </h2>
+
+                <button type="button" class="close-modal" id="close-knowledge-modal">&times;</button>
+            </div>
+
+            <div class="knowledge-modal-body">
+                {% if selected_article %}
+                    <p class="knowledge-article-category">
+                        {{ selected_article["category"] }}
+                    </p>
+
+                    <div class="knowledge-article-content">
+                        {{ selected_article["content"] }}
+                    </div>
+
+                    <a class="knowledge-back-link", href="{{ url_for('knowledge_base', search=search_term) if search_term else url_for('knowledge_base', category=selected_article['category_id']) }}">← Back to articles</a>
+                {% else %}
+                    {% if selected_category %}
+                        <p class="knowledge-results-description">
+                            {{ selected_category["description"] }}
+                        </p>
+                    {% elif search_term %}
+                        <p class="knowledge-results-description">
+                            Search results for: <strong>{{ search_term }}</strong>
+                        </p>
+                    {% endif %}
+
+                    {% if articles %}
+                        <div class="knowledge-results">
+                            {% for article in articles %}
+                                <a class="knowledge-article-card", href="{{ url_for('knowledge_base', article=article['id'], search=search_term) if search_term else url_for('knowledge_base', article=article['id'], category=category_id) }}">
+                                    <div>
+                                        <h3>{{ article["title"] }}</h3>
+                                        <p>{{ article["summary"] }}</p>
+                                        <span>{{ article["category"] }}</span>
+                                    </div>
+                                    <strong>→</strong>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="no-requests">
+                            <h3>No articles found</h3>
+                            <p>Try another search or browse one of the categories.</p>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const knowledgeModal = document.getElementById("knowledge-modal");
+        const closeKnowledgeButton = document.getElementById("close-knowledge-modal");
+
+        function closeKnowledgeModal() {
+            knowledgeModal.classList.remove("show");
+        }
+
+        closeKnowledgeButton.addEventListener("click", closeKnowledgeModal);
+
+        knowledgeModal.addEventListener("click", function(event) {
+            if (event.target === knowledgeModal) {
+                closeKnowledgeModal();
+            }
+        });
+
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "Escape") {
+                closeKnowledgeModal();
+            }
+        });
+    </script>
+</body>
+</html>

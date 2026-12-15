@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Progression</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}" class="navbar-logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Netheret Logo">
+        </a>
+
+        <div class="nav-links">
+            <div class="nav-item">
+                <a href="#" onclick="return false;" class="nav-link">Workplace<span class="arrow"></span></a>
+                <div class="dropdown">
+                    <a href="{{ url_for('knowledge_base') }}">Knowledge Base</a>
+
+                    {% if user_role == "Manager" %}
+                        <a href="{{ url_for('job_progression') }}">Job Progression</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="nav-item">
+                <a href="#" onclick="return false;" class="nav-link">Support <span class="arrow"></span></a>
+                <div class="dropdown">
+                    <a href="{{ url_for('support') }}">Support Requests</a>
+                    <a href="{{ url_for('support', create='true') }}">Create Request</a>
+                    <a href="{{ url_for('support', archived='true') }}">View Archived</a>
+
+                    {% if user_role == "Tier 3" %}
+                        <a href="{{ url_for('manage_requests') }}">Manage Requests</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="nav-item">
+                <a href="#" onclick="return false;" class="nav-link">Account <span class="arrow"></span></a>
+                <div class="dropdown">
+                    <form action="{{ url_for('logout') }}" method="POST">
+                        <button type="submit" class="logout-link">Log Out</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="other-pages">
+        <section class="heading">
+            <h1>Job Progression Overview</h1>
+            <p>Monitor staff performance and overall work completion.</p>
+        </section>
+
+        <section class="job-stats">
+            <div class="stat-card job-stat-card">
+                <p>Work Completed</p>
+                <h2>{{ completed }}</h2>
+            </div>
+
+            <div class="stat-card job-stat-card">
+                <p>Work In Progress</p>
+                <h2>{{ in_progress }}</h2>
+            </div>
+
+            <div class="stat-card job-stat-card">
+                <p>Work Not Started</p>
+                <h2>{{ not_seen }}</h2>
+            </div>
+        </section>
+
+        <section class="job-panel">
+            <h3>Top Staff Today</h3>
+
+            {% if top_staff %}
+                {% for staff in top_staff %}
+                    <div class="job-staff-row">
+                        <span>{{ staff["username"] }}</span>
+                        <strong>{{ staff["completed_count"] }}</strong>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No tickets have been completed today.</p>
+            {% endif %}
+        </section>
+
+        <section class="job-search-grid">
+            <div class="job-search-panel">
+                <h3>Search for Staff</h3>
+                <form method="GET" action="{{ url_for('job_progression') }}">
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ search }}"
+                        placeholder="Enter Tier 3 username"
+                        required
+                    >
+                    <button type="submit">Search</button>
+                </form>
+            </div>
+
+            <div class="job-search-panel">
+                <h3>Staff Member's Data</h3>
+
+                {% if selected_staff %}
+                    <h3 class="job-staff-name">{{ selected_staff["username"] }}</h3>
+                    <p>Overall Tickets Completed</p>
+                    <strong>{{ selected_staff["completed_count"] }}</strong>
+                {% elif search %}
+                    <p>No Tier 3 staff member found with that username.</p>
+                {% else %}
+                    <p>Search for a Tier 3 staff member to view their completed tickets.</p>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+</body>
+</html>

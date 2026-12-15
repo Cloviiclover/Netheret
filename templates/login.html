@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}" class="navbar-logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}"alt="Netheret Logo">
+        </a>
+    </nav>
+
+    <main class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>Log into Netheret</h1>
+                <p>Don't have your account details yet?</p>
+                <a href="#" class="contact-link">Contact the IT Team</a>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="error-message">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('login') }}">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text", id="username", name="username", required, autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password", id="password", name="password", required, autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="login-button">
+                    <span>Continue</span>
+                    <span class="button-arrow">→</span>
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <a href="#" class="contact-link">Forgot your password?</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}" class="navbar-logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Netheret Logo">
+        </a>
+
+        <div class="nav-links">
+            <div class="nav-item">
+                <a href="#" onclick="return false;" class="nav-link">Workplace<span class="arrow"></span></a>
+                <div class="dropdown">
+                    <a href="{{ url_for('knowledge_base') }}">Knowledge Base</a>
+
+                    {% if user_role == "Manager" %}
+                        <a href="{{ url_for('job_progression') }}">Job Progression</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="nav-item">
+                <a href="#" onclick="return false;" class="nav-link">Support <span class="arrow"></span></a>
+                <div class="dropdown">
+                    <a href="{{ url_for('support') }}">Support Requests</a>
+                    <a href="{{ url_for('support', create='true') }}">Create Request</a>
+                    <a href="{{ url_for('support', archived='true') }}">View Archived</a>
+
+                    {% if user_role == "Tier 3" %}
+                        <a href="{{ url_for('manage_requests') }}">Manage Requests</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="nav-item">
+                <a href="#" onclick="return false;" class="nav-link">Account <span class="arrow"></span></a>
+                <div class="dropdown">
+                    <form action="{{ url_for('logout') }}" method="POST">
+                        <button type="submit" class="logout-link">Log Out</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="dashboard-container">
+        <section class="heading">
+            <h1>Greetings, {{ username }}!</h1>
+            <p>Welcome back to your Netheret dashboard.</p>
+        </section>
+
+        <section class="dashboard-cards">
+            <div class="dashboard-card">
+                <h3>My Active Requests</h3>
+                <h2>{{ active_requests }}</h2>
+                <a href="{{ url_for('support') }}">View support requests →</a>
+            </div>
+            
+            <div class="dashboard-card">
+                {% if user_role == "Tier 1" or user_role == "Tier 2" %}
+                    <h3>My requests not seen</h3>
+                    <h2>{{ not_seen }}</h2>
+                    <a href="{{ url_for('support') }}">View support requests →</a>
+                {% endif %}
+                    
+                {% if user_role == "Tier 3" %}
+                    <h3>Manage Support Requests</h3>
+                    <p>Help support other workers by finding solutions to their support requests.</p>
+                    <a href="{{ url_for('manage_requests') }}">View all support requests →</a>
+                {% endif %}
+
+                {% if user_role == "Manager" %}
+                    <h3>Job Progression</h3>
+                    <p>View job progression from Tier 3 staff performing IT support.</p>
+                    <a href="{{ url_for('job_progression') }}">View job progression →</a>
+                {% endif %}
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Archived Requests</h3>
+                <p>View all your support requests that have been archived.</p>
+                <a href="{{ url_for('support', archived='true') }}">View all your archived requests →</a>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Knowledge Base</h3>
+                <p>Find detailed guides about how to diagnose common issues (aimed for Tier 1 Staff)</p>
+                <a href="#" onclick="return false;">View knowledge base →</a>
+            </div>
+        </section>
+
+        <section class="quick-actions">
+            <h2>Quick Actions</h2>
+            <div class="action-item">
+                <a href="{{ url_for('support', create='true') }}">Create a support request</a>
+                <p>Report a technical problem to the IT team.</p>
+            </div>
+
+        </section>
+    </main>
+</body>
+</html>
